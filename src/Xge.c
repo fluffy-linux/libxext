@@ -77,7 +77,8 @@ static XGEVersionRec* _xgeGetExtensionVersion(Display*,
 static Bool _xgeCheckExtension(Display* dpy, XExtDisplayInfo* info);
 
 /* main extension information data */
-static XExtensionInfo *xge_info;
+static XExtensionInfo _xge_info_data;
+static XExtensionInfo *xge_info = &_xge_info_data;
 static const char xge_extension_name[] = GE_NAME;
 static XExtensionHooks xge_extension_hooks = {
     NULL,	        /* create_gc */
@@ -97,11 +98,6 @@ static XExtensionHooks xge_extension_hooks = {
 static XExtDisplayInfo *_xgeFindDisplay(Display *dpy)
 {
     XExtDisplayInfo *dpyinfo;
-    if (!xge_info)
-    {
-        if (!(xge_info = XextCreateExtension()))
-            return NULL;
-    }
     if (!(dpyinfo = XextFindDisplay (xge_info, dpy)))
     {
         dpyinfo = XextAddDisplay (xge_info,
@@ -227,15 +223,7 @@ _xgeDpyClose(Display* dpy, _X_UNUSED XExtCodes* codes)
         XFree(xge_data);
     }
 
-    if(!XextRemoveDisplay(xge_info, dpy))
-        return 0;
-
-    if (xge_info->ndisplays == 0) {
-        XextDestroyExtension(xge_info);
-        xge_info = NULL;
-    }
-
-    return 1;
+    return XextRemoveDisplay(xge_info, dpy);
 }
 
 /*
